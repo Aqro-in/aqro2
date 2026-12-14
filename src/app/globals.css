@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme {
+  --color-blue: #004aad;
+  --color-blue-deep: #003a8a;
+  --color-red: #ed1c24;
+  --color-red-ink: #cc151c;
+  --color-graphite: #292929;
+  --color-ivory: #f5f1e8;
+  --color-paper: #fbf9f4;
+  --color-navy: #001a40;
+  --color-navy-soft: #0a2a5c;
+  --color-sky: #5b9bff;
+
+  /* shadcn color tokens mapped to Aqro theme */
+  --color-background: #001a40;
+  --color-foreground: #ffffff;
+  --color-border: rgba(255, 255, 255, 0.15);
+  --color-muted-foreground: rgba(255, 255, 255, 0.65);
+  --color-accent: #5b9bff;
+
+  --font-display: "Sora Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-graphite);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-blue);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-red);
+  outline-offset: 3px;
+}
+
+/* Specular CTA buttons: keep the arrow/label aligned with our pill buttons */
+.aqro-cta {
+  white-space: nowrap;
+  gap: 0.75rem;
+}
+
+/* Soft brand grain for dark sections */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-spin-slow {
+  animation: spin-slow 40s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-spin-slow {
+    animation: none !important;
+  }
+}
