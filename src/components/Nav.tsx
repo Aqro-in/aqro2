@@ -10,13 +10,13 @@ import { Logo } from "./ui";
 import { StarButton } from "./fx";
 
 /** Routes whose hero is dark (navy/blue/graphite), so the bar starts in white. */
-const DARK_HEROES = ["/", "/about", "/recents", "/services/creatives", "/services/ai-video-production", "/services/app-development"];
+const DARK_HEROES = ["/", "/about", "/Arcanepictures", "/services/creatives", "/services/ai-video-production", "/services/app-development"];
 
 const links = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
   { label: "Services", href: "#services" },
-  { label: "Arcane", href: "/recents" },
+  { label: "Arcane", href: "/Arcanepictures" },
   { label: "Contact", href: "/contact" },
 ];
 

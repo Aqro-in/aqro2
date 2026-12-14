@@ -35,7 +35,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
         return;
       }
       if (url.origin !== window.location.origin) return;
-      if (url.pathname !== "/recents") return;
+      if (url.pathname !== "/Arcanepictures") return;
       if (url.pathname === pathname && url.hash) return;
       if (url.pathname === pathname && url.search === window.location.search) return;
 
