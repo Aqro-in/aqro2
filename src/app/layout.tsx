@@ -4,6 +4,7 @@ import "@fontsource-variable/instrument-sans";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
+import { PageTransition } from "@/components/PageTransition";
 import { site } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -30,9 +31,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className="min-h-dvh">
-        <Nav />
-        <main id="main">{children}</main>
-        <Footer />
+        <PageTransition>
+          <Nav />
+          <main id="main" className="flex-1">{children}</main>
+          <Footer />
+        </PageTransition>
       </body>
     </html>
   );
