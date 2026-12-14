@@ -56,7 +56,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
     <ShaderTransition
       ref={ref}
       effect="slices"
-      colors={["#1E63D6", "#001A40"]}
+      colors={["#10b981", "#03130e"]}
       duration={1.35}
       layerDelay={0.28}
       softness={1}
