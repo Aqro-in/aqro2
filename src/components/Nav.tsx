@@ -209,7 +209,11 @@ export function Nav() {
                     transition={{ delay: 0.12 + i * 0.05 }}
                     className="border-b border-graphite/15"
                   >
-                    <Link href={l.href} className="flex items-baseline justify-between py-4 font-display text-4xl font-semibold tracking-tight">
+                    <Link
+                      href={l.href}
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-baseline justify-between py-4 font-display text-4xl font-semibold tracking-tight"
+                    >
                       {l.label}
                       <span className="text-xs text-graphite/60">0{i + 1}</span>
                     </Link>
@@ -220,14 +224,22 @@ export function Nav() {
             <ul className="mt-3 grid grid-cols-2 gap-2">
               {services.map((s) => (
                 <li key={s.slug}>
-                  <Link href={s.href} className="flex h-full flex-col gap-2 rounded-xl border border-graphite/15 bg-paper p-3">
+                  <Link
+                    href={s.href}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex h-full flex-col gap-2 rounded-xl border border-graphite/15 bg-paper p-3"
+                  >
                     <Glyph slug={s.slug} className="w-14" />
                     <span className="font-display text-base font-semibold leading-tight">{s.name}</span>
                   </Link>
                 </li>
               ))}
             </ul>
-            <Link href="/contact" className="mt-6 flex items-center justify-between rounded-full bg-red px-6 py-4 font-medium text-white">
+            <Link
+              href="/contact"
+              onClick={() => setMenuOpen(false)}
+              className="mt-6 flex items-center justify-between rounded-full bg-red px-6 py-4 font-medium text-white"
+            >
               Start a Project <span aria-hidden>↗</span>
             </Link>
           </motion.div>

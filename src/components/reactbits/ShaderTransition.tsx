@@ -450,73 +450,77 @@ const ShaderTransition = forwardRef<ShaderTransitionHandle, ShaderTransitionProp
       engine.current = {
         run: async (update, options = {}) => {
           if (busy) return;
-          if (reduce) {
+          if (reduce || gl.isContextLost()) {
             await update();
             return;
           }
           busy = true;
-          resize();
-          state.origin = originOf(options.origin);
-          state.dir = options.direction === 'back' ? -1 : 1;
-          state.effect = EFFECTS[options.effect || live.current.effect] ?? 0;
-          const total = Math.max(0.4, live.current.duration);
-          const hold = Math.min(0.16, total * 0.08);
-          const half = (total - hold) / 2;
-          const content = contentRef.current;
-          const depth = live.current.depth;
-          state.sim = false;
-          if (state.effect === 0) {
-            if (liquid === undefined) liquid = createLiquid(gl);
-            if (liquid) {
-              liquid.begin([state.origin[0], state.origin[1]], width / height);
-              state.sim = liquid.ready();
+          try {
+            resize();
+            state.origin = originOf(options.origin);
+            state.dir = options.direction === 'back' ? -1 : 1;
+            state.effect = EFFECTS[options.effect || live.current.effect] ?? 0;
+            const total = Math.max(0.4, live.current.duration);
+            const hold = Math.min(0.16, total * 0.08);
+            const half = (total - hold) / 2;
+            const content = contentRef.current;
+            const depth = live.current.depth;
+            state.sim = false;
+            if (state.effect === 0) {
+              if (liquid === undefined) liquid = createLiquid(gl);
+              if (liquid) {
+                liquid.begin([state.origin[0], state.origin[1]], width / height);
+                state.sim = liquid.ready();
+              }
             }
+            const flowing = state.sim && liquid ? liquid : null;
+            const lag = Math.min(0.6, Math.max(0, live.current.layerDelay));
+            const [ox, oy] = state.origin;
+            const reach = Math.hypot(Math.max(ox, 1 - ox) * (width / height), Math.max(oy, 1 - oy)) + LOBE + 0.05;
+            const front = (t: number) => Math.pow(Math.min(1, Math.max(0, t)), RUSH) * reach;
+            const pour = (phase: number) =>
+              flowing
+                ? (t: number) => {
+                    const first = front(t / (1 - lag * (phase === 0 ? 0.4 : 1)));
+                    const second = front(phase === 0 ? (t - lag) / (1 - lag) : (t - lag * 0.6) / (1 - lag * 0.6));
+                    flowing.step(phase, t, first, second, reach);
+                  }
+                : undefined;
+            canvas.style.visibility = 'visible';
+            if (content && depth > 0) {
+              content.style.transition = `transform ${half}s cubic-bezier(0.6, 0, 0.4, 1), filter ${half}s cubic-bezier(0.6, 0, 0.4, 1)`;
+              content.style.transform = `scale(${1 - 0.04 * depth})`;
+              content.style.filter = `brightness(${1 - 0.25 * depth})`;
+            }
+            await animate(0, half, pour(0));
+            if (content && depth > 0) {
+              content.style.transition = 'none';
+              content.style.transform = `scale(${1 + 0.04 * depth})`;
+            }
+            await update();
+            const held = performance.now();
+            await frame();
+            await frame();
+            const rest = hold - (performance.now() - held) / 1000;
+            if (rest > 0) await new Promise(resolve => window.setTimeout(resolve, rest * 1000));
+            if (content && depth > 0) {
+              content.getBoundingClientRect();
+              content.style.transition = `transform ${half * 1.1}s cubic-bezier(0.2, 0.7, 0.2, 1), filter ${half}s ease`;
+              content.style.transform = 'scale(1)';
+              content.style.filter = 'brightness(1)';
+            }
+            await animate(1, half, pour(1));
+          } finally {
+            canvas.style.visibility = 'hidden';
+            state.sim = false;
+            const content = contentRef.current;
+            if (content) {
+              content.style.transition = '';
+              content.style.transform = '';
+              content.style.filter = '';
+            }
+            busy = false;
           }
-          const flowing = state.sim && liquid ? liquid : null;
-          const lag = Math.min(0.6, Math.max(0, live.current.layerDelay));
-          const [ox, oy] = state.origin;
-          const reach = Math.hypot(Math.max(ox, 1 - ox) * (width / height), Math.max(oy, 1 - oy)) + LOBE + 0.05;
-          const front = (t: number) => Math.pow(Math.min(1, Math.max(0, t)), RUSH) * reach;
-          const pour = (phase: number) =>
-            flowing
-              ? (t: number) => {
-                  const first = front(t / (1 - lag * (phase === 0 ? 0.4 : 1)));
-                  const second = front(phase === 0 ? (t - lag) / (1 - lag) : (t - lag * 0.6) / (1 - lag * 0.6));
-                  flowing.step(phase, t, first, second, reach);
-                }
-              : undefined;
-          canvas.style.visibility = 'visible';
-          if (content && depth > 0) {
-            content.style.transition = `transform ${half}s cubic-bezier(0.6, 0, 0.4, 1), filter ${half}s cubic-bezier(0.6, 0, 0.4, 1)`;
-            content.style.transform = `scale(${1 - 0.04 * depth})`;
-            content.style.filter = `brightness(${1 - 0.25 * depth})`;
-          }
-          await animate(0, half, pour(0));
-          if (content && depth > 0) {
-            content.style.transition = 'none';
-            content.style.transform = `scale(${1 + 0.04 * depth})`;
-          }
-          await update();
-          const held = performance.now();
-          await frame();
-          await frame();
-          const rest = hold - (performance.now() - held) / 1000;
-          if (rest > 0) await new Promise(resolve => window.setTimeout(resolve, rest * 1000));
-          if (content && depth > 0) {
-            content.getBoundingClientRect();
-            content.style.transition = `transform ${half * 1.1}s cubic-bezier(0.2, 0.7, 0.2, 1), filter ${half}s ease`;
-            content.style.transform = 'scale(1)';
-            content.style.filter = 'brightness(1)';
-          }
-          await animate(1, half, pour(1));
-          canvas.style.visibility = 'hidden';
-          state.sim = false;
-          if (content) {
-            content.style.transition = '';
-            content.style.transform = '';
-            content.style.filter = '';
-          }
-          busy = false;
         }
       };
 

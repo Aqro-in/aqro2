@@ -336,7 +336,7 @@ const Silk = ({
     const waveData = new Float32Array(16);
     const state = {
       flow: 0,
-      intro: settingsRef.current.intro && !reduce ? 0 : 1,
+      intro: 1,
       touch: 0,
       x: 0,
       y: 0,
@@ -486,7 +486,8 @@ const Silk = ({
       const s = settingsRef.current;
       const width = Math.max(1, container.clientWidth);
       const height = Math.max(1, container.clientHeight);
-      const ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      const maxDpr = width < 768 ? 1 : 2;
+      const ratio = Math.min(s.dpr || window.devicePixelRatio || 1, maxDpr);
       view.width = width;
       view.height = height;
       view.ratio = ratio;
