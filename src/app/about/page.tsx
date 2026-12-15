@@ -191,7 +191,7 @@ export default function AboutPage() {
                       Founder profiles will be added here.
                     </p>
                   ) : null}
-                  <p className="mt-4 text-xs text-graphite/50">Move your cursor over the card to tilt it.</p>
+                  <p className="mt-4 text-xs text-graphite/50">Touch or move your cursor over the card to tilt it.</p>
                 </div>
               </Reveal>
             ))}

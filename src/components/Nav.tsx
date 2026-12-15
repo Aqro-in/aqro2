@@ -76,7 +76,7 @@ export function Nav() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,color] duration-500 ${
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300 ${
         menuOpen ? "bg-ivory" : scrolled ? "bg-ivory/90 shadow-[0_1px_0_#2929291f] backdrop-blur-md" : "bg-transparent"
       } ${dark ? "text-white" : "text-graphite"}`}
     >

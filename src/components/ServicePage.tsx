@@ -64,7 +64,7 @@ export function ServicePage({ slug }: { slug: ServiceSlug }) {
         )}
         <Container
           className={`grid items-center gap-12 pb-20 pt-32 md:pt-40 lg:grid-cols-12 ${
-            backdrop ? "pointer-events-none relative min-h-[92svh] [&_a]:pointer-events-auto" : "relative"
+            backdrop ? "pointer-events-none relative lg:min-h-[92svh] [&_a]:pointer-events-auto" : "relative"
           }`}
         >
           <div className="lg:col-span-7">
@@ -111,7 +111,7 @@ export function ServicePage({ slug }: { slug: ServiceSlug }) {
               Drag, scroll, or click any 9:16 frame to explore our generative sequences and style frames.
             </p>
           </Container>
-          <div className="relative mx-auto h-[560px] w-full max-w-[1400px]">
+          <div className="relative mx-auto h-[380px] sm:h-[480px] lg:h-[560px] w-full max-w-[1400px]">
             <AiVideoShowreel items={AI_VIDEO_IMAGES} />
           </div>
         </section>

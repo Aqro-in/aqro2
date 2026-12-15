@@ -113,7 +113,7 @@ export function StarButton({
 /** Home hero headline: words blur into focus on load, second line a beat later. */
 export function HeroHeadline({ lead, accent, className = "" }: { lead: string; accent: string; className?: string }) {
   return (
-    <h1 className={className}>
+    <h1 className={className} aria-label={`${lead} ${accent}`}>
       <BlurText as="span" text={lead} trigger="load" animateBy="words" direction="top" delay={110} stepDuration={0.4} blur={12} distance={40} />
       <BlurText
         as="span"
@@ -323,7 +323,7 @@ export function PremiereTicket() {
         </div>
       </TearTicket>
       <p className="mt-6 text-sm text-white/55" aria-hidden>
-        {torn ? "Enjoy the show." : "Drag the red stub to tear your ticket."}
+        {torn ? "Enjoy the show." : "Drag the blue stub to tear your ticket."}
       </p>
     </div>
   );

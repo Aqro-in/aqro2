@@ -254,7 +254,7 @@ export default function Home() {
             title="Our services."
             aside={
               <p className="max-w-sm text-[15px] leading-relaxed text-graphite/75">
-                Four disciplines that work alone or together. Hover or tilt each card to explore.
+                Four disciplines that work alone or together. Tap or hover each card to explore.
               </p>
             }
           />

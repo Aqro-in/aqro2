@@ -20,6 +20,7 @@ export interface BounceCardsProps {
   animationStagger?: number;
   bounciness?: number;
   enableHover?: boolean;
+  hoverScale?: number;
   pushDistance?: number;
   onCardClick?: (index: number) => void;
   cardRadius?: number;

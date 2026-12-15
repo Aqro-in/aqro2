@@ -4,14 +4,26 @@ import type { ReactNode } from "react";
 /** The official AQRO wordmark (traced from the supplied logo). */
 export function Logo({ reverse = false, className = "h-8" }: { reverse?: boolean; className?: string }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={reverse ? "/brand/aqro-logo-reverse.svg" : "/brand/aqro-logo.svg"}
-      alt="aqro"
-      width={888}
-      height={302}
-      className={`w-auto ${className}`}
-    />
+    <span className="relative inline-flex items-center">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/brand/aqro-logo.svg"
+        alt={reverse ? "" : "aqro"}
+        aria-hidden={reverse}
+        width={888}
+        height={302}
+        className={`w-auto ${className} ${reverse ? "hidden" : "block"}`}
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/brand/aqro-logo-reverse.svg"
+        alt={reverse ? "aqro" : ""}
+        aria-hidden={!reverse}
+        width={888}
+        height={302}
+        className={`w-auto ${className} ${reverse ? "block" : "hidden"}`}
+      />
+    </span>
   );
 }
 
