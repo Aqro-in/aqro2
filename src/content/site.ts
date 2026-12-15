@@ -9,12 +9,15 @@ export const site = {
   description:
     "AQRO is a creative and technology studio for brand creatives, AI video production, app development and web development.",
   contact: {
-    email: "", // e.g. "hello@aqro.in"
-    phone: "",
+    email: "aqroindia@gmail.com",
+    phone: "+91 80154 50100",
     location: "",
   },
   /** e.g. { label: "Instagram", href: "https://instagram.com/…" } */
-  social: [] as { label: string; href: string }[],
+  social: [
+    { label: "LinkedIn", href: "https://www.linkedin.com/company/aqroindia/" },
+    { label: "Instagram", href: "https://www.instagram.com/aqro.in/" },
+  ],
   /** Showreel shown on Home: an .mp4 in /public (e.g. "/media/showreel.mp4") or a YouTube/Vimeo link. */
   showreel: { src: "", poster: "" },
 };
