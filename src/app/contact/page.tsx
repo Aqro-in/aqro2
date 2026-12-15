@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/ContactForm";
+import { SocialIcon } from "@/components/Footer";
 import { Reveal } from "@/components/motion";
 import { Container, Eyebrow, H1, Mark } from "@/components/ui";
 import { site } from "@/content/site";
@@ -48,13 +49,25 @@ export default function ContactPage() {
                     </li>
                   )}
                   {location && <li className="text-graphite/70">{location}</li>}
-                  {site.social.map((s) => (
-                    <li key={s.href}>
-                      <a href={s.href} target="_blank" rel="noopener noreferrer" className="hover:text-blue">
-                        {s.label} ↗
-                      </a>
+                  {site.social.length > 0 && (
+                    <li className="pt-2">
+                      <div className="flex items-center gap-3">
+                        {site.social.map((s) => (
+                          <a
+                            key={s.href}
+                            href={s.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={s.label}
+                            title={s.label}
+                            className="inline-flex size-10 items-center justify-center rounded-full border border-graphite/15 bg-white text-graphite/80 transition-colors hover:border-blue hover:bg-blue hover:text-white"
+                          >
+                            <SocialIcon label={s.label} />
+                          </a>
+                        ))}
+                      </div>
                     </li>
-                  ))}
+                  )}
                 </ul>
               </div>
             )}

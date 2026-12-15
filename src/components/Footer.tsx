@@ -79,7 +79,7 @@ function FooterCol({ title, links }: { title: string; links: [string, string][] 
   );
 }
 
-function SocialIcon({ label }: { label: string }) {
+export function SocialIcon({ label }: { label: string }) {
   const key = label.toLowerCase();
   if (key === "linkedin") {
     return (
