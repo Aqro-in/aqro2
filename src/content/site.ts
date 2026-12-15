@@ -17,6 +17,7 @@ export const site = {
   social: [
     { label: "LinkedIn", href: "https://www.linkedin.com/company/aqroindia/" },
     { label: "Instagram", href: "https://www.instagram.com/aqro.in/" },
+    { label: "WhatsApp", href: "https://wa.me/918608378900" },
   ],
   /** Showreel shown on Home: an .mp4 in /public (e.g. "/media/showreel.mp4") or a YouTube/Vimeo link. */
   showreel: { src: "", poster: "" },
