@@ -1,0 +1,42 @@
+# AQRO
+
+> AQRO is a creative and technology studio in India combining brand creatives, AI video production, mobile app development, and web development under one roof.
+
+Founded in 2025 by Sujith R and Nambu Harisaran N, AQRO partners with ambitious brands and agencies to plan and execute visual identities, campaigns, generative AI commercials, mobile applications, and high-performance websites end to end.
+
+## Core Pages
+
+- [Home](https://aqro.in/): Studio overview, showreel, impact metrics, services, and FAQ.
+- [About AQRO](https://aqro.in/about): Our story, creative philosophy, client roster, and co-founders.
+- [Arcane Pictures](https://aqro.in/Arcanepictures): Upcoming AI + VFX entertainment division for micro-dramas, AI films, VFX & CGI, and commercials.
+- [Contact](https://aqro.in/contact): Project enquiry form and direct contact channels.
+
+## Services
+
+- [Creatives](https://aqro.in/services/creatives): Advertising creatives, brand identity, social media creative systems, campaign design, product visuals, and graphic design.
+- [AI Video Production](https://aqro.in/services/ai-video-production): AI commercials, AI brand films, product launch videos, cinematic storytelling, AI-assisted VFX, and AI micro-dramas directed by humans.
+- [App Development](https://aqro.in/services/app-development): UI/UX design, iOS/Android and cross-platform app development, clickable prototyping, API & backend integration, QA testing, and store deployment.
+- [Web Development](https://aqro.in/services/web-development): Business websites, conversion-focused landing pages, web applications, responsive UI/UX engineering, and performance & SEO optimization.
+
+## Selected Work & Track Record
+
+- 50+ projects completed across brand creatives, AI video, mobile apps, and web engineering.
+- 10M+ organic impressions and video views generated across client campaigns.
+- 25+ brands partnered including TATA, Adani, RENEE, Naturals Salon, Junior Kuppanna, BoldEdge, Good Day, and Invoteo.
+- Featured work includes AI commercials for TATA Safari, TATA Sierra, and NXTFACE; the Time Wallet mobile app on Google Play; websites for Innolite Technologies, Pandam Sweets, and No1 Ads; and brand campaigns for Airtel, Chef Laban, Lembas, Taco Fiesta, and Nirmithi Builders.
+
+## Contact
+
+- Website: https://aqro.in
+- Email: aqroindia@gmail.com
+- Phone: +91 80154 50100
+- Phone: +91 97877 21111
+- WhatsApp: https://wa.me/918608378900
+- LinkedIn: https://www.linkedin.com/company/aqroindia/
+- Instagram: https://www.instagram.com/aqro.in/
+- Location: India
+
+## Optional
+
+- [Sitemap](https://aqro.in/sitemap.xml): XML index of all public pages.
+- [Robots](https://aqro.in/robots.txt): Crawler directives.

@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 export interface BounceCardItem {
   src: string;
   alt?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface BounceCardsProps {

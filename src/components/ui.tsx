@@ -40,14 +40,22 @@ export function Mark({ className = "size-3", color = "#ED1C24" }: { className?: 
 }
 
 /** Small section label led by the corner mark. */
-export function Eyebrow({ children, light = false }: { children: ReactNode; light?: boolean }) {
+export function Eyebrow({
+  children,
+  light = false,
+  className = "",
+}: {
+  children: ReactNode;
+  light?: boolean;
+  className?: string;
+}) {
   return (
     <p
-      className={`flex items-center gap-2.5 text-[13px] font-medium uppercase tracking-[0.16em] ${
+      className={`flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.16em] sm:text-[13px] ${
         light ? "text-white/80" : "text-graphite/70"
-      }`}
+      } ${className}`}
     >
-      <Mark className="size-3" />
+      <Mark className="size-2.5 sm:size-3" />
       {children}
     </p>
   );

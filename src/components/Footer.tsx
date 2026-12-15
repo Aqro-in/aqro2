@@ -3,7 +3,7 @@ import { services, site } from "@/content/site";
 import { Container, Logo, Mark } from "./ui";
 
 export function Footer() {
-  const { email, phone, location } = site.contact;
+  const { email, phones, location } = site.contact;
   return (
     <footer className="bg-graphite text-white">
       <Container className="py-16">
@@ -20,8 +20,14 @@ export function Footer() {
             <div className="col-span-2 sm:col-span-1">
               <h2 className="text-xs font-medium uppercase tracking-[0.14em] text-white/55">Get in touch</h2>
               <ul className="mt-5 space-y-3 text-[15px]">
-                {email && <li><a className="hover:text-red" href={`mailto:${email}`}>{email}</a></li>}
-                {phone && <li><a className="hover:text-red" href={`tel:${phone.replace(/\s/g, "")}`}>{phone}</a></li>}
+                {email && <li><a className="transition-colors hover:text-red" href={`mailto:${email}`}>{email}</a></li>}
+                {phones.map((num) => (
+                  <li key={num}>
+                    <a className="transition-colors hover:text-red" href={`tel:${num.replace(/\s/g, "")}`}>
+                      {num}
+                    </a>
+                  </li>
+                ))}
                 {location && <li className="text-white/70">{location}</li>}
                 {site.social.length > 0 && (
                   <li className="pt-1">

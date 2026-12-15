@@ -18,6 +18,7 @@ const BUDGETS = ["", "Under ₹1L", "₹1L – ₹5L", "₹5L – ₹15L", "₹1
 type Enquiry = {
   name: string;
   email: string;
+  phone: string;
   company: string;
   service: string;
   budget: string;
@@ -29,6 +30,7 @@ function validate(body: Record<string, unknown>): { data?: Enquiry; errors?: Rec
   const data: Enquiry = {
     name: s("name", 120),
     email: s("email", 200),
+    phone: s("phone", 40),
     company: s("company", 160),
     service: s("service", 60),
     budget: s("budget", 40),
@@ -82,6 +84,7 @@ export async function POST(req: Request) {
           text: [
             `Name: ${data.name}`,
             `Email: ${data.email}`,
+            `Phone: ${data.phone || "—"}`,
             `Company: ${data.company || "—"}`,
             `Service: ${data.service}`,
             `Budget: ${data.budget || "—"}`,

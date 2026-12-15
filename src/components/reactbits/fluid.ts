@@ -7,6 +7,7 @@ export interface Liquid {
 }
 
 /** Fallback stub allowing ShaderTransition to use its built-in multi-octave swell liquid shader. */
-export function createLiquid(_gl: WebGL2RenderingContext): Liquid | null {
+export function createLiquid(gl: WebGL2RenderingContext): Liquid | null {
+  void gl;
   return null;
 }

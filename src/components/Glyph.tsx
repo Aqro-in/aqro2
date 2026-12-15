@@ -13,6 +13,8 @@ export function Glyph({ slug, className = "w-full", tone = "blue" }: { slug: Ser
       src={`/icons/${slug}-${tone}.webp`}
       alt=""
       aria-hidden
+      loading="lazy"
+      decoding="async"
       draggable={false}
       className={`${className} select-none object-contain transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-1 group-hover:scale-105`}
     />

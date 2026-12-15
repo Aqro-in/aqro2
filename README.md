@@ -46,14 +46,33 @@ video or flips through the images. Until a service has projects, its page shows 
 | Service copy, offers, steps, FAQs | `src/content/site.ts` → `services` |
 | Domain | `src/content/site.ts` → `site.url` |
 
-## Contact form — integration point
+## Contact form — EmailJS & backup integration
 
-`src/app/api/contact/route.ts` validates every enquiry. Set **one** of these (see `.env.example`):
+The contact form (`src/components/ContactForm.tsx`) integrates **EmailJS** (`@emailjs/browser`) via `src/lib/emailjs.ts`.
 
+Set these in `.env.local` (or Vercel Environment Variables, see `.env.example`):
+
+```env
+NEXT_PUBLIC_SITE_URL=https://aqro.in
+NEXT_PUBLIC_EMAILJS_SERVICE_ID=service_xxxxxxx
+NEXT_PUBLIC_EMAILJS_TEMPLATE_ID=template_xxxxxxx
+NEXT_PUBLIC_EMAILJS_PUBLIC_KEY=xxxxxxxxxxxxxxx
+```
+
+Template variables sent to EmailJS: `from_name`, `from_email`, `reply_to`, `phone`, `company`, `service`, `budget`, `message`, `to_email`, `site_url`, `submitted_at`.
+
+Optional server-side backup (`/api/contact`):
 - `CONTACT_WEBHOOK_URL` — JSON POST to Zapier / Make / Slack / a CRM, or
 - `RESEND_API_KEY` + `CONTACT_TO_EMAIL` (+ `CONTACT_FROM_EMAIL`) — email via Resend.
 
-Until then the form clearly tells visitors their message was not sent.
+If neither is configured yet, visitors are offered a one-click pre-filled `mailto:` link and direct call buttons so no lead is lost.
+
+## SEO & AI Discovery
+
+- `/llms.txt` (`public/llms.txt`) — structured studio summary for AI crawlers and LLMs
+- `/robots.txt` (`src/app/robots.ts`) — search and AI crawler directives referencing sitemap and `/llms.txt`
+- `/sitemap.xml` (`src/app/sitemap.ts`) — XML sitemap of all public routes with priorities
+- JSON-LD `Organization` + `WebSite` schema in `src/app/layout.tsx`
 
 ## Brand
 

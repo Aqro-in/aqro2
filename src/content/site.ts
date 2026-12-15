@@ -5,13 +5,14 @@
 
 export const site = {
   name: "AQRO",
-  url: "https://aqro.example", // TODO: replace with the production domain
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://aqro.in").replace(/\/$/, ""),
   description:
     "AQRO is a creative and technology studio for brand creatives, AI video production, app development and web development.",
   contact: {
     email: "aqroindia@gmail.com",
     phone: "+91 80154 50100",
-    location: "",
+    phones: ["+91 80154 50100", "+91 97877 21111"],
+    location: "India",
   },
   /** e.g. { label: "Instagram", href: "https://instagram.com/…" } */
   social: [

@@ -7,6 +7,7 @@ const s = serviceBySlug("ai-video-production");
 export const metadata: Metadata = {
   title: "AI Video Production",
   description: `${s.hero.title} ${s.hero.accent} ${s.hero.body}`,
+  alternates: { canonical: s.href },
 };
 
 export default function Page() {

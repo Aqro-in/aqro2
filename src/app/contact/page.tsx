@@ -8,46 +8,47 @@ import { site } from "@/content/site";
 export const metadata: Metadata = {
   title: "Contact",
   description: "Tell AQRO about your project — creatives, AI video, app or web development.",
+  alternates: { canonical: "/contact" },
 };
 
 const NEXT = ["We read your brief", "We set up a call", "You get a clear proposal"];
 
 export default function ContactPage() {
-  const { email, phone, location } = site.contact;
+  const { email, phones, location } = site.contact;
   return (
-    <section className="bg-ivory pb-24 pt-32 md:pb-32 md:pt-40">
+    <section className="bg-ivory pb-20 pt-28 md:pb-32 md:pt-40">
       <Container>
         <Reveal fade={false}>
           <Eyebrow>Contact</Eyebrow>
-          <h1 className={`mt-6 max-w-4xl ${H1}`}>
+          <h1 className={`mt-5 max-w-4xl ${H1}`}>
             Let&apos;s talk about <span className="text-blue">what you&apos;re building.</span>
           </h1>
         </Reveal>
 
-        <div className="mt-14 grid gap-14 lg:grid-cols-12">
+        <div className="mt-10 grid gap-12 md:mt-14 md:gap-14 lg:grid-cols-12">
           <Reveal className="rounded-2xl bg-white p-6 sm:p-10 lg:col-span-8">
             <ContactForm />
           </Reveal>
 
           <aside className="space-y-10 lg:col-span-4">
-            {(email || phone || location || site.social.length > 0) && (
+            {(email || phones.length > 0 || location || site.social.length > 0) && (
               <div>
                 <h2 className="text-sm font-medium uppercase tracking-[0.14em] text-graphite/60">Direct</h2>
-                <ul className="mt-4 space-y-2 text-lg">
+                <ul className="mt-4 space-y-2.5 text-lg">
                   {email && (
                     <li>
-                      <a href={`mailto:${email}`} className="hover:text-blue">
+                      <a href={`mailto:${email}`} className="transition-colors hover:text-blue">
                         {email}
                       </a>
                     </li>
                   )}
-                  {phone && (
-                    <li>
-                      <a href={`tel:${phone.replace(/\s/g, "")}`} className="hover:text-blue">
-                        {phone}
+                  {phones.map((num) => (
+                    <li key={num}>
+                      <a href={`tel:${num.replace(/\s/g, "")}`} className="transition-colors hover:text-blue">
+                        {num}
                       </a>
                     </li>
-                  )}
+                  ))}
                   {location && <li className="text-graphite/70">{location}</li>}
                   {site.social.length > 0 && (
                     <li className="pt-2">

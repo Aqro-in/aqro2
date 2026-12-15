@@ -76,8 +76,8 @@ export function ServicePage({ slug }: { slug: ServiceSlug }) {
                 {s.hero.title} <span className={t.accent}>{s.hero.accent}</span>
               </h1>
               <p className={`mt-6 max-w-xl text-lg leading-relaxed ${t.sub}`}>{s.hero.body}</p>
-              <div className="mt-9 flex flex-wrap gap-3">
-                <StarButton href="/contact">{s.hero.cta}</StarButton>
+              <div className="mt-8 flex flex-wrap gap-3 md:mt-9">
+                <StarButton href={`/contact?service=${encodeURIComponent(s.name)}`}>{s.hero.cta}</StarButton>
                 <Button href="#portfolio" variant={t.btn2}>
                   See the work
                 </Button>
@@ -85,14 +85,14 @@ export function ServicePage({ slug }: { slug: ServiceSlug }) {
             </Reveal>
           </div>
           {ticket && (
-            <Reveal delay={0.2} className="lg:col-span-5">
+            <Reveal delay={0.15} fade={false} className="max-w-full overflow-hidden lg:col-span-5">
               <PremiereTicket />
             </Reveal>
           )}
-          {!backdrop && !ticket && !appDev && (
-            <Reveal delay={0.2} className="group lg:col-span-5">
-              <div className={`relative mx-auto grid aspect-square w-[min(80vw,420px)] place-items-center rounded-[2.5rem] ${t.disc}`}>
-                <Glyph slug={slug} tone={t.light ? "silver" : "blue"} className="w-[88%]" />
+          {!backdrop && !ticket && (
+            <Reveal delay={0.15} fade={false} className="group lg:col-span-5">
+              <div className={`relative mx-auto grid aspect-square w-[min(72vw,340px)] place-items-center rounded-[2.5rem] border border-white/10 backdrop-blur-sm sm:w-[min(76vw,400px)] lg:w-[min(80vw,420px)] ${t.disc}`}>
+                <Glyph slug={slug} tone={t.light ? "silver" : "blue"} className="w-[84%]" />
               </div>
             </Reveal>
           )}
@@ -134,7 +134,7 @@ export function ServicePage({ slug }: { slug: ServiceSlug }) {
                   Swipe through or click the previews to explore real interface layouts built by AQRO — engineered with fluid animations, micro-interactions, and bulletproof native performance.
                 </p>
                 <div className="mt-8 flex flex-wrap gap-4">
-                  <StarButton href="/contact">Start your app build</StarButton>
+                  <StarButton href="/contact?service=App%20Development">Start your app build</StarButton>
                   <Button href="#portfolio" variant="outline">
                     Explore app features
                   </Button>

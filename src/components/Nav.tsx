@@ -4,13 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { services } from "@/content/site";
+import { services, site } from "@/content/site";
 import { Glyph } from "./Glyph";
 import { Logo } from "./ui";
 import { StarButton } from "./fx";
 
 /** Routes whose hero is dark (navy/blue/graphite), so the bar starts in white. */
-const DARK_HEROES = ["/", "/about", "/Arcanepictures", "/services/creatives", "/services/ai-video-production", "/services/app-development"];
+const DARK_HEROES = ["/", "/about", "/arcanepictures", "/services/creatives", "/services/ai-video-production", "/services/app-development"];
 
 const links = [
   { label: "Home", href: "/" },
@@ -62,7 +62,7 @@ export function Nav() {
     document.body.style.overflow = menuOpen ? "hidden" : "";
   }, [menuOpen]);
 
-  const dark = DARK_HEROES.includes(pathname) && !scrolled && !menuOpen;
+  const dark = DARK_HEROES.includes(pathname.toLowerCase()) && !scrolled && !menuOpen;
   const isActive = (href: string) =>
     href === "#services" ? pathname.startsWith("/services") : href === "/" ? pathname === "/" : pathname.startsWith(href);
 
@@ -242,6 +242,18 @@ export function Nav() {
             >
               Start a Project <span aria-hidden>↗</span>
             </Link>
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-graphite/15 pt-5 text-sm text-graphite/75">
+              {site.contact.phones.map((num) => (
+                <a key={num} href={`tel:${num.replace(/\s/g, "")}`} className="font-medium hover:text-blue">
+                  {num}
+                </a>
+              ))}
+              {site.contact.email && (
+                <a href={`mailto:${site.contact.email}`} className="hover:text-blue">
+                  {site.contact.email}
+                </a>
+              )}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

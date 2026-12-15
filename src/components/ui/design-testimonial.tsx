@@ -75,7 +75,9 @@ export function Testimonial({ items = defaultTestimonials, label = "How we work"
   const goPrev = () => setActiveIndex((prev) => (prev - 1 + items.length) % items.length)
 
   useEffect(() => {
-    const timer = setInterval(goNext, 6000)
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % items.length)
+    }, 6000)
     return () => clearInterval(timer)
   }, [items.length])
 

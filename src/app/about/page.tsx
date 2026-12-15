@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "About",
   description:
     "AQRO is a creative and technology studio combining brand creatives, AI video production, app and web development in one unified team.",
+  alternates: { canonical: "/about" },
 };
 
 function Portrait({ src, alt, bg = "bg-ivory" }: { src?: string; alt: string; bg?: string }) {
@@ -36,7 +37,7 @@ export default function AboutPage() {
   return (
     <>
       {/* 1 — Full-width Hero with React Bits Beams background using Aqro brand colours */}
-      <section className="relative flex min-h-[75vh] items-center overflow-hidden bg-navy pb-20 pt-32 text-white md:pb-28 md:pt-40">
+      <section className="relative flex min-h-[60svh] items-center overflow-hidden bg-navy pb-16 pt-28 text-white md:min-h-[75vh] md:pb-28 md:pt-40">
         <AboutBeamsBackdrop className="opacity-90" />
         <div
           aria-hidden
@@ -129,10 +130,12 @@ export default function AboutPage() {
               <div className="relative mx-auto w-full max-w-xl md:max-w-2xl lg:mx-0 lg:w-[116%] lg:max-w-none">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/about/temple-gopuram.png"
+                  src="/about/temple-gopuram.webp"
                   alt="Monochrome South Indian temple architecture"
                   width={1024}
                   height={682}
+                  loading="lazy"
+                  decoding="async"
                   className="h-auto w-full select-none object-contain grayscale contrast-[1.06] opacity-[0.92]"
                   draggable={false}
                 />
@@ -197,24 +200,29 @@ export default function AboutPage() {
             ))}
           </ul>
 
-          {/* Grouped roster */}
-          <div className="mt-16 grid gap-10 md:grid-cols-2">
-            {teamGroups.map((g) => (
-              <div key={g.title}>
-                {g.members.length > 0 && (
-                  <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-                    {g.members.map((m, i) => (
-                      <Reveal as="li" key={m.name} delay={i * 0.05}>
-                        <Portrait src={m.photo} alt={m.name} bg="bg-white" />
-                        <p className="mt-3 font-display font-semibold tracking-tight">{m.name}</p>
-                        <p className="text-sm text-graphite/60">{m.role}</p>
-                      </Reveal>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            ))}
-          </div>
+          {/* Grouped roster (only shown when team members exist) */}
+          {teamGroups.some((g) => g.members.length > 0) && (
+            <div className="mt-16 grid gap-10 md:grid-cols-2">
+              {teamGroups
+                .filter((g) => g.members.length > 0)
+                .map((g) => (
+                  <div key={g.title}>
+                    <h3 className="mb-5 text-xs font-medium uppercase tracking-[0.16em] text-graphite/60">
+                      {g.title}
+                    </h3>
+                    <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
+                      {g.members.map((m, i) => (
+                        <Reveal as="li" key={m.name} delay={i * 0.05}>
+                          <Portrait src={m.photo} alt={m.name} bg="bg-white" />
+                          <p className="mt-3 font-display font-semibold tracking-tight">{m.name}</p>
+                          <p className="text-sm text-graphite/60">{m.role}</p>
+                        </Reveal>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+            </div>
+          )}
         </Container>
       </section>
 

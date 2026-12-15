@@ -12,14 +12,14 @@ export type Client = {
   scale?: number;
 };
 export const clients: Client[] = [
-  { name: "RENEE",           logo: "/clients/renee.png",           scale: 0.82 },
-  { name: "TATA",            logo: "/clients/tata.png",            scale: 0.88 },
-  { name: "Naturals Salon",  logo: "/clients/naturals.png",        scale: 0.82 },
-  { name: "BoldEdge",        logo: "/clients/boldedge.png",        scale: 0.84 },
-  { name: "Good Day",        logo: "/clients/good-day.jpg",        scale: 0.85 },
-  { name: "Adani",           logo: "/clients/adani.png",           scale: 0.88 },
-  { name: "Junior Kuppanna", logo: "/clients/junior-kuppanna.png", scale: 0.80 },
-  { name: "Invoteo",         logo: "/clients/invoteo.png",         scale: 0.84 },
+  { name: "RENEE",           logo: "/clients/renee.webp",           scale: 0.82 },
+  { name: "TATA",            logo: "/clients/tata.webp",            scale: 0.88 },
+  { name: "Naturals Salon",  logo: "/clients/naturals.webp",        scale: 0.82 },
+  { name: "BoldEdge",        logo: "/clients/boldedge.webp",        scale: 0.84 },
+  { name: "Good Day",        logo: "/clients/good-day.webp",        scale: 0.85 },
+  { name: "Adani",           logo: "/clients/adani.webp",           scale: 0.88 },
+  { name: "Junior Kuppanna", logo: "/clients/junior-kuppanna.webp", scale: 0.80 },
+  { name: "Invoteo",         logo: "/clients/invoteo.webp",         scale: 0.84 },
 ];
 
 /* ------------------------------------------------------------------- Team */
@@ -30,13 +30,13 @@ export type TeamMember = { name: string; role: string; photo: string };
 export const founders: Founder[] = [
   {
     name: "Sujith R",
-    role: "Co founder",
+    role: "Co-Founder",
     photo: "/team/sujith-r.jpg",
     bio: "",
   },
   {
     name: "Nambu Harisaran N",
-    role: "Co founder",
+    role: "Co-Founder",
     photo: "/team/nambu-harisaran-n.jpg",
     bio: "",
   },

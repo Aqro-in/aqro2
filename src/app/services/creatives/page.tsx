@@ -7,6 +7,7 @@ const s = serviceBySlug("creatives");
 export const metadata: Metadata = {
   title: "Creatives",
   description: `${s.hero.title} ${s.hero.accent} ${s.hero.body}`,
+  alternates: { canonical: s.href },
 };
 
 export default function Page() {

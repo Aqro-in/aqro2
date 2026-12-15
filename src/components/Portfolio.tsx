@@ -98,6 +98,7 @@ function Card({ p, onOpen }: { p: Entry; onOpen: () => void }) {
             src={p.cover}
             alt={p.title}
             loading="lazy"
+            decoding="async"
             className="size-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-105"
           />
           {p.video && (
@@ -186,7 +187,7 @@ export function FeaturedProject() {
 
 export function Lightbox({ item, onClose }: { item: Entry | null; onClose: () => void }) {
   const [idx, setIdx] = useState(0);
-  const images = item ? [item.cover, ...(item.images ?? [])] : [];
+  const images = item ? Array.from(new Set([item.cover, ...(item.images ?? [])])) : [];
 
   useEffect(() => {
     setIdx(0);
