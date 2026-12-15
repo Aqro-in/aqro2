@@ -51,16 +51,9 @@ export function ServicePage({ slug }: { slug: ServiceSlug }) {
           </>
         )}
         {flex && (
-          <>
-            <div className="absolute inset-0 top-16 lg:left-[34%]">
-              <WebFlexBackdrop />
-            </div>
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,#fff_0%,rgba(255,255,255,0.92)_55%,rgba(255,255,255,0.35)_100%)] lg:bg-[linear-gradient(90deg,#fff_0%,#fff_36%,rgba(255,255,255,0.7)_46%,transparent_62%)]"
-            />
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white to-transparent" />
-          </>
+          <div className="absolute inset-0 top-16 lg:left-[34%]">
+            <WebFlexBackdrop />
+          </div>
         )}
         <Container
           className={`grid items-center gap-12 pb-20 pt-32 md:pt-40 lg:grid-cols-12 ${

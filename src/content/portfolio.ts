@@ -216,8 +216,9 @@ export const portfolio: Record<ServiceSlug, PortfolioItem[]> = {
       client: "Available on Play Store",
       year: "2026",
       description: "Turn your time into money — track live earnings, work-day goals, and big money decisions. Available on Google Play Store.",
-      cover: "/portfolio/app-development/timewallet-1.webp",
+      cover: "/portfolio/app-development/timewallet-cover.jpg",
       images: [
+        "/portfolio/app-development/timewallet-1.webp",
         "/portfolio/app-development/timewallet-2.webp",
         "/portfolio/app-development/timewallet-3.webp",
         "/portfolio/app-development/timewallet-4.webp",
@@ -227,6 +228,30 @@ export const portfolio: Record<ServiceSlug, PortfolioItem[]> = {
     },
   ],
   "web-development": [
-    // websites, landing pages, web apps — add the live site in `url`
+    {
+      title: "Interactive Edutech website",
+      client: "Innolite technologies",
+      year: "2026",
+      description: "Interactive edutech web platform built for modern learning experiences.",
+      cover: "/placeholders/creative-01.svg",
+      url: "https://www.innolitetech.com/",
+      featured: true,
+    },
+    {
+      title: "E commerce store",
+      client: "Pandam sweets",
+      year: "2026",
+      description: "Custom e-commerce storefront designed for effortless browsing and online ordering.",
+      cover: "/placeholders/creative-02.svg",
+      url: "https://pandam.store/",
+    },
+    {
+      title: "Ad Agency",
+      client: "No1 Ads",
+      year: "2026",
+      description: "Bold agency website showcasing campaigns, brand strategy, and creative production.",
+      cover: "/placeholders/creative-04.svg",
+      url: "https://www.no1ads.in/",
+    },
   ],
 };
