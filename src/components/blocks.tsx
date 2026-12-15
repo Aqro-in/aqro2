@@ -93,7 +93,7 @@ export function ClientGrid() {
 export function CTA({ title = "Have an idea? Let's make it happen.", body = "From a creative concept to a complete digital product — let's build something worth remembering.", cta = "Start a Project" }: { title?: string; body?: string; cta?: string }) {
   return (
     <section className="grain relative overflow-hidden bg-navy text-white">
-      <SilkBackdrop mobileFallback />
+      <SilkBackdrop />
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-navy/85 via-navy/40 to-transparent" />
       <Mark className="pointer-events-none absolute bottom-10 right-10 hidden size-16 sm:block" />
       <Container className="pointer-events-none relative py-16 md:py-36 [&_a]:pointer-events-auto">

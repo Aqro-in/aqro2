@@ -11,13 +11,13 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import SpecularButton from "./reactbits/SpecularButton";
 import BlurText from "./reactbits/BlurText";
 import LogoLoop, { type LogoItem } from "./reactbits/LogoLoop";
+import Silk from "./reactbits/Silk";
 import { clients } from "@/content/data";
 import { portfolio, type PortfolioItem } from "@/content/portfolio";
 import { Lightbox } from "./Portfolio";
 import { Mark } from "./ui";
 import { services } from "@/content/site";
 
-const Silk = dynamic(() => import("./reactbits/Silk"), { ssr: false });
 const FlexCarousel = dynamic(() => import("./reactbits/FlexCarousel"), { ssr: false });
 const TearTicket = dynamic(() => import("./reactbits/TearTicket"), { ssr: false });
 const ReflectiveCard = dynamic(() => import("./reactbits/ReflectiveCard"), { ssr: false });
@@ -38,59 +38,72 @@ export const BRAND = {
 
 /**
  * Flowing silk fabric behind a dark section. Parent must be `relative`.
- * When `mobileFallback` is true, mobile viewports (< 768px) render a lightweight
- * CSS silk gradient instead of spawning multiple simultaneous WebGL2 contexts.
+ * Viewport-scoped mounting keeps at most 1–2 WebGL2 contexts active across the
+ * whole page so browsers never hit context limits and evict Hero Silk when
+ * scrolling down and back up — while rendering real animated Silk everywhere
+ * on both desktop and mobile.
  */
 export function SilkBackdrop({
   tone = "blue",
   className = "",
-  mobileFallback = false,
+  eager = false,
 }: {
   tone?: "blue" | "deep";
   className?: string;
-  mobileFallback?: boolean;
+  eager?: boolean;
 }) {
-  const [useWebGL, setUseWebGL] = useState(!mobileFallback);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(eager);
 
   useEffect(() => {
-    if (!mobileFallback) return;
-    const mq = window.matchMedia("(min-width: 768px)");
-    const update = () => setUseWebGL(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, [mobileFallback]);
-
-  if (!useWebGL) {
-    return (
-      <div
-        aria-hidden
-        className={`pointer-events-none absolute inset-0 ${className}`}
-        style={{
-          background:
-            tone === "blue"
-              ? "radial-gradient(120% 80% at 80% 15%, rgba(91,155,255,0.32) 0%, rgba(0,74,173,0.38) 42%, rgba(0,26,64,0.96) 100%)"
-              : "radial-gradient(120% 80% at 20% 20%, rgba(30,99,214,0.34) 0%, rgba(0,58,138,0.36) 45%, rgba(0,26,64,0.98) 100%)",
-        }}
-      />
+    // Keep eager hero Silk permanently mounted so returning to top never flickers;
+    // Silk's internal IntersectionObserver already pauses rAF while off-screen.
+    if (eager) {
+      setActive(true);
+      return;
+    }
+    const el = hostRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setActive(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        setActive(entries.some((entry) => entry.isIntersecting));
+      },
+      { rootMargin: "900px 0px" }
     );
-  }
+    io.observe(el);
+    return () => io.disconnect();
+  }, [eager]);
 
   return (
-    <div aria-hidden className={`pointer-events-none absolute inset-0 ${className}`}>
-      <Silk
-        color={tone === "blue" ? "#1E63D6" : "#164FB0"}
-        sheenColor="#BBD3FF"
-        speed={3.2}
-        scale={1.1}
-        rotation={0.35}
-        sheen={0.55}
-        depth={0.6}
-        glow={0.35}
-        noiseIntensity={1.1}
-        mouseInteraction
-        clickRipple={false}
-      />
+    <div
+      ref={hostRef}
+      aria-hidden
+      className={`pointer-events-none absolute inset-0 ${className}`}
+      style={{
+        background:
+          tone === "blue"
+            ? "radial-gradient(120% 80% at 80% 15%, rgba(91,155,255,0.28) 0%, rgba(0,74,173,0.34) 45%, rgba(0,26,64,0.96) 100%)"
+            : "radial-gradient(120% 80% at 20% 20%, rgba(30,99,214,0.3) 0%, rgba(0,58,138,0.34) 45%, rgba(0,26,64,0.98) 100%)",
+      }}
+    >
+      {active && (
+        <Silk
+          color={tone === "blue" ? "#1E63D6" : "#164FB0"}
+          sheenColor="#BBD3FF"
+          speed={3.2}
+          scale={1.1}
+          rotation={0.35}
+          sheen={0.55}
+          depth={0.6}
+          glow={0.35}
+          noiseIntensity={1.1}
+          mouseInteraction
+          clickRipple={false}
+        />
+      )}
     </div>
   );
 }
@@ -271,7 +284,7 @@ export function ParallaxImage({
         height={height}
         fetchPriority="high"
         decoding="async"
-        className={className}
+        className={`animate-float-subtle lg:animate-none ${className}`}
         draggable={false}
       />
       {caption}
@@ -462,6 +475,7 @@ export function ClientLoop({ light = false }: { light?: boolean }) {
       gap={36}
       hoverSpeed={12}
       scaleOnHover={false}
+      intro={false}
       muted={0}
       fadeOut
       fadeOutWidth={0.14}
@@ -602,8 +616,18 @@ const SERVICE_GLARE: Record<string, string> = {
   "web-development": "#E0ECFF",
 };
 
-/** Four interactive tilted cards showcasing each AQRO discipline. */
+/** Four interactive tilted cards showcasing each AQRO discipline with full 3D motion on desktop and mobile. */
 export function ServiceTiltedCards() {
+  const [compact, setCompact] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const update = () => setCompact(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
   return (
     <ul className="grid grid-cols-2 gap-3.5 sm:gap-6 lg:grid-cols-4">
       {services.map((sv, i) => {
@@ -611,116 +635,74 @@ export function ServiceTiltedCards() {
         return (
           <li key={sv.slug} className="flex flex-col items-center">
             <Link href={sv.href} className="group block w-full focus:outline-none">
-              {/* Mobile compact immersive card (2-column grid), full TiltedCard on sm+ */}
-              <div className="relative h-[230px] w-full overflow-hidden rounded-2xl text-white shadow-lg sm:hidden">
-                {SERVICE_BG[sv.slug] && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={SERVICE_BG[sv.slug]}
-                    alt=""
-                    aria-hidden
-                    loading="lazy"
-                    decoding="async"
-                    className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                  />
-                )}
+              <TiltedCard
+                containerHeight={compact ? "250px" : "420px"}
+                containerWidth="100%"
+                imageHeight={compact ? "240px" : "400px"}
+                imageWidth="100%"
+                rotateAmplitude={compact ? 8 : 12}
+                scaleOnHover={1.04}
+                glare={0.45}
+                glareColor={glareColor}
+                shadow={0.55}
+                radius={compact ? 18 : 24}
+                intro
+                introDelay={i * 80}
+                showTooltip={false}
+              >
                 <div
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background: "linear-gradient(to bottom, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.72) 100%)",
-                  }}
-                />
-                <div className="relative z-10 flex h-full flex-col justify-between p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="font-display text-xs font-bold tracking-widest text-white/80">
+                  className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[18px] p-4 text-white transition-all duration-300 sm:rounded-[24px] sm:p-6"
+                  style={{ background: "transparent" }}
+                >
+                  {SERVICE_BG[sv.slug] && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={SERVICE_BG[sv.slug]}
+                      alt=""
+                      aria-hidden
+                      loading="lazy"
+                      decoding="async"
+                      className="pointer-events-none absolute inset-0 h-full w-full rounded-[18px] object-cover object-center sm:rounded-[24px]"
+                      style={{ opacity: 1 }}
+                    />
+                  )}
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 rounded-[18px] sm:rounded-[24px]"
+                    style={{
+                      background:
+                        "linear-gradient(to bottom, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.7) 100%)",
+                    }}
+                  />
+                  <div className="relative z-10 flex items-center justify-between">
+                    <span className="font-display text-xs font-bold tracking-widest text-white/80 sm:text-sm">
                       {sv.no}
                     </span>
-                    <span className="rounded-full bg-white/18 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
+                    <span
+                      className="rounded-full px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md sm:px-2.5 sm:text-xs"
+                      style={{ background: "rgba(255,255,255,0.18)" }}
+                    >
                       {sv.workLabel}
                     </span>
                   </div>
-                  <div className="flex items-end justify-between gap-1.5">
-                    <h3 className="font-display text-base font-bold leading-tight tracking-tight text-white">
-                      {sv.name}
-                    </h3>
-                    <span aria-hidden className="font-display text-sm text-white/90">
-                      →
-                    </span>
+                  <div className="relative z-10">
+                    <div className="flex items-center justify-between gap-1.5 sm:gap-2">
+                      <h3 className="font-display text-base font-bold leading-tight tracking-tight text-white sm:text-2xl">
+                        {sv.name}
+                      </h3>
+                      <span
+                        aria-hidden
+                        className="translate-x-0 font-display text-sm text-white transition-transform duration-300 group-hover:translate-x-1 sm:text-lg"
+                      >
+                        →
+                      </span>
+                    </div>
+                    <p className="mt-2 hidden line-clamp-2 text-xs leading-relaxed text-white/85 sm:block sm:text-[13px]">
+                      {sv.short}
+                    </p>
                   </div>
                 </div>
-              </div>
-
-              <div className="hidden sm:block">
-                <TiltedCard
-                  containerHeight="420px"
-                  containerWidth="100%"
-                  imageHeight="400px"
-                  imageWidth="100%"
-                  rotateAmplitude={12}
-                  scaleOnHover={1.04}
-                  glare={0.45}
-                  glareColor={glareColor}
-                  shadow={0.55}
-                  radius={24}
-                  intro
-                  introDelay={i * 80}
-                  showTooltip={false}
-                >
-                  <div
-                    className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[24px] p-6 text-white transition-all duration-300"
-                    style={{ background: "transparent" }}
-                  >
-                    {SERVICE_BG[sv.slug] && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={SERVICE_BG[sv.slug]}
-                        alt=""
-                        aria-hidden
-                        loading="lazy"
-                        decoding="async"
-                        className="pointer-events-none absolute inset-0 h-full w-full rounded-[24px] object-cover object-center"
-                        style={{ opacity: 1 }}
-                      />
-                    )}
-                    <div
-                      aria-hidden
-                      className="pointer-events-none absolute inset-0 rounded-[24px]"
-                      style={{
-                        background:
-                          "linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.65) 100%)",
-                      }}
-                    />
-                    <div className="relative z-10 flex items-center justify-between">
-                      <span className="font-display text-sm font-bold tracking-widest text-white/80">
-                        {sv.no}
-                      </span>
-                      <span
-                        className="rounded-full px-2.5 py-0.5 text-xs font-semibold text-white backdrop-blur-md"
-                        style={{ background: "rgba(255,255,255,0.18)" }}
-                      >
-                        {sv.workLabel}
-                      </span>
-                    </div>
-                    <div className="relative z-10">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
-                          {sv.name}
-                        </h3>
-                        <span
-                          aria-hidden
-                          className="translate-x-0 font-display text-lg text-white transition-transform duration-300 group-hover:translate-x-1"
-                        >
-                          →
-                        </span>
-                      </div>
-                      <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-white/85 sm:text-[13px]">
-                        {sv.short}
-                      </p>
-                    </div>
-                  </div>
-                </TiltedCard>
-              </div>
+              </TiltedCard>
             </Link>
           </li>
         );

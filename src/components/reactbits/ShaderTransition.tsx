@@ -541,9 +541,12 @@ const ShaderTransition = forwardRef<ShaderTransitionHandle, ShaderTransitionProp
         window.removeEventListener('resize', resize);
         canvas.removeEventListener('webglcontextlost', onContextLost);
         engine.current = null;
-        gl.deleteTexture(texture);
-        gl.deleteVertexArray(vao);
-        gl.deleteProgram(program);
+        if (!gl.isContextLost()) {
+          gl.deleteTexture(texture);
+          gl.deleteVertexArray(vao);
+          gl.deleteProgram(program);
+          gl.getExtension('WEBGL_lose_context')?.loseContext();
+        }
       };
     }, [image]);
 

@@ -69,7 +69,7 @@ export default function Home() {
     <>
       {/* 1 — Hero */}
       <section className="grain relative overflow-hidden bg-navy text-white">
-        <SilkBackdrop />
+        <SilkBackdrop eager />
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-gradient-to-b from-navy/50 via-navy/25 to-navy/75 lg:bg-gradient-to-r lg:from-navy/80 lg:via-navy/30 lg:to-transparent"
@@ -196,7 +196,7 @@ export default function Home() {
 
       {/* 4 — Metrics Snapshot (Liquid Glass Cards with Silk Backdrop) */}
       <section className="grain relative overflow-hidden bg-navy py-14 text-white md:py-28">
-        <SilkBackdrop mobileFallback />
+        <SilkBackdrop />
 
         {/* Soft vignette overlay so cards and headings remain crisp */}
         <div
@@ -270,7 +270,7 @@ export default function Home() {
       {/* 6 — Why aqro / Partner */}
       <section className="grain relative overflow-hidden bg-navy py-14 text-white md:py-28">
         {/* Animated flowing silk fabric in AQRO blue */}
-        <SilkBackdrop tone="blue" className="opacity-75" mobileFallback />
+        <SilkBackdrop tone="blue" className="opacity-75" />
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-gradient-to-r from-navy/90 via-navy/60 to-navy/75"

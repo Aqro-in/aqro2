@@ -273,33 +273,52 @@ const Silk = ({
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
-    const gl = canvas?.getContext('webgl2', {
-      alpha: true,
-      premultipliedAlpha: true,
-      antialias: false,
-      depth: false,
-      stencil: false,
-      powerPreference: 'high-performance'
-    });
-    if (!container || !canvas || !gl) return undefined;
+    if (!container || !canvas) return undefined;
 
-    const fieldProgram = link(gl, FIELD);
-    const compositeProgram = link(gl, COMPOSITE);
-    if (!fieldProgram || !compositeProgram) return undefined;
+    let gl = null;
+    let fieldProgram = null;
+    let compositeProgram = null;
+    let buffer = null;
+    let vao = null;
+    let texture = null;
+    let framebuffer = null;
+    let target = { width: 0, height: 0 };
+    let contextLost = false;
 
-    const buffer = gl.createBuffer();
-    const vao = gl.createVertexArray();
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const initGL = () => {
+      gl = canvas.getContext('webgl2', {
+        alpha: true,
+        premultipliedAlpha: true,
+        antialias: false,
+        depth: false,
+        stencil: false,
+        powerPreference: 'high-performance'
+      });
+      if (!gl || gl.isContextLost()) return false;
 
-    const texture = gl.createTexture();
-    const framebuffer = gl.createFramebuffer();
-    const target = { width: 0, height: 0 };
+      fieldProgram = link(gl, FIELD);
+      compositeProgram = link(gl, COMPOSITE);
+      if (!fieldProgram || !compositeProgram) return false;
+
+      buffer = gl.createBuffer();
+      vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+      texture = gl.createTexture();
+      framebuffer = gl.createFramebuffer();
+      target = { width: 0, height: 0 };
+      contextLost = false;
+      return true;
+    };
+
+    if (!initGL()) return undefined;
+
     const sizeTarget = (width, height) => {
-      if (target.width === width && target.height === height) return;
+      if (!gl || contextLost || (target.width === width && target.height === height)) return;
       target.width = width;
       target.height = height;
       gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -371,6 +390,7 @@ const Silk = ({
     };
 
     const render = () => {
+      if (!gl || contextLost || gl.isContextLost()) return;
       const s = settingsRef.current;
       const unfold = ease(state.intro);
       const presence = 1 - Math.pow(1 - state.intro, 3);
@@ -532,15 +552,36 @@ const Silk = ({
       wake();
     };
 
+    const onContextLost = event => {
+      event.preventDefault();
+      contextLost = true;
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+
+    const onContextRestored = () => {
+      if (initGL()) {
+        last = 0;
+        resize();
+      }
+    };
+
+    canvas.addEventListener('webglcontextlost', onContextLost, false);
+    canvas.addEventListener('webglcontextrestored', onContextRestored, false);
+
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
-    const intersection = new IntersectionObserver(entries => {
-      visible = entries.some(entry => entry.isIntersecting);
-      if (visible) {
-        last = 0;
-        wake();
-      }
-    });
+    const intersection = new IntersectionObserver(
+      entries => {
+        visible = entries.some(entry => entry.isIntersecting);
+        if (visible) {
+          last = 0;
+          render();
+          wake();
+        }
+      },
+      { rootMargin: '120px 0px' }
+    );
     intersection.observe(container);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
@@ -563,19 +604,23 @@ const Silk = ({
     return () => {
       cancelAnimationFrame(raf);
       wakeRef.current = null;
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       resizeObserver.disconnect();
       intersection.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
       document.removeEventListener('visibilitychange', onVisibility);
-      gl.deleteTexture(texture);
-      gl.deleteFramebuffer(framebuffer);
-      gl.deleteProgram(fieldProgram.program);
-      gl.deleteProgram(compositeProgram.program);
-      gl.deleteBuffer(buffer);
-      gl.deleteVertexArray(vao);
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      if (gl && !gl.isContextLost()) {
+        if (texture) gl.deleteTexture(texture);
+        if (framebuffer) gl.deleteFramebuffer(framebuffer);
+        if (fieldProgram?.program) gl.deleteProgram(fieldProgram.program);
+        if (compositeProgram?.program) gl.deleteProgram(compositeProgram.program);
+        if (buffer) gl.deleteBuffer(buffer);
+        if (vao) gl.deleteVertexArray(vao);
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+      }
     };
   }, []);
 

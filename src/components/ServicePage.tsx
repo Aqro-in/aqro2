@@ -39,7 +39,7 @@ export function ServicePage({ slug }: { slug: ServiceSlug }) {
       {/* Hero */}
       <section className={`${t.bg} ${t.text} relative overflow-hidden ${wall ? "grain" : ""}`}>
         {/* Silk backdrop behind hero sections */}
-        <SilkBackdrop tone={t.light ? "blue" : "deep"} className="opacity-45" />
+        <SilkBackdrop eager tone={t.light ? "blue" : "deep"} className="opacity-45" />
 
         {wall && (
           <>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import './SpecularButton.css';
 
@@ -197,6 +197,7 @@ const SpecularButton = ({
   const buttonRef = useRef(null);
   const canvasRef = useRef(null);
   const wakeRef = useRef(null);
+  const [nearViewport, setNearViewport] = useState(true);
   const settings = {
     radius: Math.max(0, radius),
     lineColor: String(lineColor),
@@ -218,6 +219,20 @@ const SpecularButton = ({
 
   useEffect(() => {
     const button = buttonRef.current;
+    if (!button || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(
+      entries => {
+        setNearViewport(entries.some(entry => entry.isIntersecting));
+      },
+      { rootMargin: '250px 0px' }
+    );
+    io.observe(button);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!nearViewport) return undefined;
+    const button = buttonRef.current;
     const canvas = canvasRef.current;
     const gl = canvas?.getContext('webgl2', {
       alpha: true,
@@ -226,7 +241,7 @@ const SpecularButton = ({
       depth: false,
       stencil: false
     });
-    if (!button || !canvas || !gl) return undefined;
+    if (!button || !canvas || !gl || gl.isContextLost()) return undefined;
     const program = link(gl);
     if (!program) return undefined;
     const uniforms = {};
@@ -293,6 +308,7 @@ const SpecularButton = ({
     };
 
     const draw = s => {
+      if (gl.isContextLost()) return;
       const { width, height } = view;
       const scaleX = canvas.width / (width + PAD * 2);
       const scaleY = canvas.height / (height + PAD * 2);
@@ -391,6 +407,13 @@ const SpecularButton = ({
       wake();
     };
 
+    const onContextLost = event => {
+      event.preventDefault();
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost, false);
+
     const resizeObserver = new ResizeObserver(entries => measure(entries[entries.length - 1]));
     resizeObserver.observe(button);
     const intersection = new IntersectionObserver(entries => {
@@ -412,6 +435,7 @@ const SpecularButton = ({
     return () => {
       cancelAnimationFrame(raf);
       wakeRef.current = null;
+      canvas.removeEventListener('webglcontextlost', onContextLost);
       resizeObserver.disconnect();
       intersection.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
@@ -419,12 +443,14 @@ const SpecularButton = ({
       window.removeEventListener('pointercancel', onPointerEnd);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
       button.removeEventListener('pointerdown', onPointerDown);
-      gl.deleteBuffer(buffer);
-      gl.deleteVertexArray(vao);
-      gl.deleteProgram(program);
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      if (!gl.isContextLost()) {
+        gl.deleteBuffer(buffer);
+        gl.deleteVertexArray(vao);
+        gl.deleteProgram(program);
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+      }
     };
-  }, []);
+  }, [nearViewport]);
 
   useEffect(() => {
     wakeRef.current?.();
@@ -446,7 +472,7 @@ const SpecularButton = ({
       }}
       {...rest}
     >
-      <canvas ref={canvasRef} className="specular-button__light" aria-hidden="true" />
+      {nearViewport && <canvas ref={canvasRef} className="specular-button__light" aria-hidden="true" />}
       <span className="specular-button__label">{children}</span>
     </Component>
   );

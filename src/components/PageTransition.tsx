@@ -12,21 +12,21 @@ const ShaderTransition = dynamic(
 
 /**
  * WebGL2 ShaderTransition ("slices" effect in Arcane Jade Silk colors) for
- * navigations to /Arcanepictures. Children always render synchronously in a
- * stable tree for full SSR/LCP performance, while the fixed WebGL canvas
- * overlay mounts lazily after initial paint.
+ * navigations to /Arcanepictures.
+ * Mounts its WebGL2 canvas ONLY during an active Arcane navigation and tears
+ * it down immediately afterward so it consumes ZERO WebGL2 contexts during
+ * normal page browsing (preventing context eviction of Silk canvases).
  */
 export function PageTransition({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const transitionRef = useRef<ShaderTransitionHandle>(null);
   const pendingResolveRef = useRef<(() => void) | null>(null);
-  const [shaderReady, setShaderReady] = useState(false);
+  const queuedNavRef = useRef<{ href: string; origin: Element | null } | null>(null);
+  const [shaderActive, setShaderActive] = useState(false);
 
   useEffect(() => {
     router.prefetch("/Arcanepictures");
-    const timer = window.setTimeout(() => setShaderReady(true), 1200);
-    return () => window.clearTimeout(timer);
   }, [router]);
 
   useEffect(() => {
@@ -36,34 +36,52 @@ export function PageTransition({ children }: { children: ReactNode }) {
     }
   }, [pathname]);
 
-  const navigateWithSlices = useCallback(
-    (href: string, originElement: Element | null) => {
-      const handle = transitionRef.current;
+  const runTransition = useCallback(
+    async (href: string, originElement: Element | null) => {
+      // Wait up to 400ms for the dynamically mounted ShaderTransition ref
+      let handle = transitionRef.current;
+      const start = performance.now();
+      while (!handle && performance.now() - start < 400) {
+        await new Promise((r) => requestAnimationFrame(r));
+        handle = transitionRef.current;
+      }
       if (!handle) {
         router.push(href);
+        setShaderActive(false);
         return;
       }
 
-      void handle.run(
-        () =>
-          new Promise<void>((resolve) => {
-            const timer = window.setTimeout(() => {
-              pendingResolveRef.current = null;
-              resolve();
-            }, 2500);
+      try {
+        await handle.run(
+          () =>
+            new Promise<void>((resolve) => {
+              const timer = window.setTimeout(() => {
+                pendingResolveRef.current = null;
+                resolve();
+              }, 2500);
 
-            pendingResolveRef.current = () => {
-              window.clearTimeout(timer);
-              resolve();
-            };
+              pendingResolveRef.current = () => {
+                window.clearTimeout(timer);
+                resolve();
+              };
 
-            router.push(href);
-          }),
-        { origin: originElement, effect: "slices", direction: "forward" }
-      );
+              router.push(href);
+            }),
+          { origin: originElement, effect: "slices", direction: "forward" }
+        );
+      } finally {
+        setShaderActive(false);
+      }
     },
     [router]
   );
+
+  useEffect(() => {
+    if (!shaderActive || !queuedNavRef.current) return;
+    const { href, origin } = queuedNavRef.current;
+    queuedNavRef.current = null;
+    void runTransition(href, origin);
+  }, [shaderActive, runTransition]);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -93,17 +111,18 @@ export function PageTransition({ children }: { children: ReactNode }) {
       if (url.pathname === pathname && url.search === window.location.search) return;
 
       e.preventDefault();
-      navigateWithSlices(url.pathname + url.search + url.hash, anchor);
+      queuedNavRef.current = { href: url.pathname + url.search + url.hash, origin: anchor };
+      setShaderActive(true);
     };
 
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
-  }, [pathname, navigateWithSlices]);
+  }, [pathname]);
 
   return (
     <div className="relative isolate flex min-h-dvh flex-col overflow-x-clip">
       {children}
-      {shaderReady && (
+      {shaderActive && (
         <ShaderTransition
           ref={transitionRef}
           effect="slices"
