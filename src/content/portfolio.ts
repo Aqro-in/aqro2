@@ -212,27 +212,18 @@ export const portfolio: Record<ServiceSlug, PortfolioItem[]> = {
   ],
   "app-development": [
     {
-      title: "Fintech & Wealth Mobile App",
-      client: "AQRO Pay",
+      title: "Time Wallet",
+      client: "Available on Play Store",
       year: "2026",
-      description: "Realtime multi-currency wallet with instant peer-to-peer settlement, biometrics, and physical card control.",
-      cover: "/portfolio/app-development/app-screen-1.svg",
+      description: "Turn your time into money — track live earnings, work-day goals, and big money decisions. Available on Google Play Store.",
+      cover: "/portfolio/app-development/timewallet-1.webp",
       images: [
-        "/portfolio/app-development/app-screen-1.svg",
-        "/portfolio/app-development/app-screen-2.svg",
+        "/portfolio/app-development/timewallet-2.webp",
+        "/portfolio/app-development/timewallet-3.webp",
+        "/portfolio/app-development/timewallet-4.webp",
       ],
+      url: "https://play.google.com/store/apps/details?id=in.no1ads.timewallet&pcampaignid=web_share",
       featured: true,
-    },
-    {
-      title: "Studio AI Video Director Suite",
-      client: "AQRO AI Studio",
-      year: "2026",
-      description: "Interactive timeline editor, video cut sequence generator, and cloud render manager designed for high-resolution mobile workflows.",
-      cover: "/portfolio/app-development/app-screen-3.svg",
-      images: [
-        "/portfolio/app-development/app-screen-3.svg",
-        "/portfolio/app-development/app-screen-4.svg",
-      ],
     },
   ],
   "web-development": [

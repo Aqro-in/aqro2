@@ -5,13 +5,28 @@ import { usePathname, useRouter } from "next/navigation";
 import ShaderTransition, { type ShaderTransitionHandle } from "./reactbits/ShaderTransition";
 
 /**
- * Wraps the app in a liquid ShaderTransition using AQRO's Silk blue palette
- * and intercepts internal link clicks for smooth shader page transitions.
+ * Wraps the app in a slices ShaderTransition using Arcane's Jade Silk palette
+ * when navigating to /Arcanepictures, prefetching and awaiting route mount so
+ * slow connections never reveal prematurely.
  */
 export function PageTransition({ children }: { children: ReactNode }) {
   const ref = useRef<ShaderTransitionHandle>(null);
   const router = useRouter();
   const pathname = usePathname();
+  const pendingResolveRef = useRef<(() => void) | null>(null);
+
+  // Prefetch Arcane page so slow connections have the route cached before click
+  useEffect(() => {
+    router.prefetch("/Arcanepictures");
+  }, [router]);
+
+  // Resolve pending transition once Next.js finishes mounting the target route
+  useEffect(() => {
+    if (pathname === "/Arcanepictures" && pendingResolveRef.current) {
+      pendingResolveRef.current();
+      pendingResolveRef.current = null;
+    }
+  }, [pathname]);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -41,9 +56,18 @@ export function PageTransition({ children }: { children: ReactNode }) {
 
       e.preventDefault();
       ref.current?.run(
-        () => {
-          router.push(url.pathname + url.search + url.hash);
-        },
+        () =>
+          new Promise<void>((resolve) => {
+            const timer = window.setTimeout(() => {
+              pendingResolveRef.current = null;
+              resolve();
+            }, 3000);
+            pendingResolveRef.current = () => {
+              window.clearTimeout(timer);
+              resolve();
+            };
+            router.push(url.pathname + url.search + url.hash);
+          }),
         { origin: { clientX: e.clientX, clientY: e.clientY } }
       );
     };
@@ -57,10 +81,10 @@ export function PageTransition({ children }: { children: ReactNode }) {
       ref={ref}
       effect="slices"
       colors={["#10b981", "#03130e"]}
-      duration={1.35}
-      layerDelay={0.28}
-      softness={1}
-      depth={0.65}
+      duration={1.1}
+      layerDelay={0.22}
+      softness={0.85}
+      depth={0}
       className="min-h-dvh flex flex-col"
     >
       {children}

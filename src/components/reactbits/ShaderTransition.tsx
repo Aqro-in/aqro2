@@ -367,7 +367,7 @@ const ShaderTransition = forwardRef<ShaderTransitionHandle, ShaderTransitionProp
       const resize = () => {
         width = Math.max(1, window.innerWidth);
         height = Math.max(1, window.innerHeight);
-        const ratio = Math.min(2, window.devicePixelRatio || 1);
+        const ratio = width < 768 ? 1 : Math.min(1.5, window.devicePixelRatio || 1);
         canvas.width = Math.round(width * ratio);
         canvas.height = Math.round(height * ratio);
       };
@@ -394,7 +394,7 @@ const ShaderTransition = forwardRef<ShaderTransitionHandle, ShaderTransitionProp
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.uniform1i(u.uImage, 0);
-        gl.uniform1f(u.uPixel, 1 / Math.min(2, window.devicePixelRatio || 1));
+        gl.uniform1f(u.uPixel, 1 / (width < 768 ? 1 : Math.min(1.5, window.devicePixelRatio || 1)));
         gl.uniform1i(u.uFill, l.mode === 'image' && imageReady ? 1 : 0);
         const sim = state.sim && liquid ? liquid : null;
         gl.uniform1i(u.uSim, sim ? 1 : 0);
