@@ -524,6 +524,11 @@ const ShaderTransition = forwardRef<ShaderTransitionHandle, ShaderTransitionProp
         }
       };
 
+      const onContextLost = (e: Event) => {
+        e.preventDefault();
+      };
+      canvas.addEventListener('webglcontextlost', onContextLost);
+
       const observer = new ResizeObserver(resize);
       observer.observe(host);
       window.addEventListener('resize', resize);
@@ -534,6 +539,7 @@ const ShaderTransition = forwardRef<ShaderTransitionHandle, ShaderTransitionProp
         liquid?.dispose();
         observer.disconnect();
         window.removeEventListener('resize', resize);
+        canvas.removeEventListener('webglcontextlost', onContextLost);
         engine.current = null;
         gl.deleteTexture(texture);
         gl.deleteVertexArray(vao);
@@ -548,7 +554,7 @@ const ShaderTransition = forwardRef<ShaderTransitionHandle, ShaderTransitionProp
         </div>
         <canvas
           ref={canvasRef}
-          className="pointer-events-none invisible fixed inset-0 z-[100] block h-dvh w-screen"
+          className="pointer-events-none invisible fixed inset-0 z-[9999] block h-dvh w-screen"
           aria-hidden="true"
         />
       </div>
